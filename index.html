@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Minecraft Username Roller</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;500;600&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful game utility, quick and crisp
+   IDEA: a Minecraft menu screen: dirt backdrop, stone buttons, a gray GUI window
+   PICTURE: the rolled player standing on a grass block under a floating in-game name tag
+   COLOUR/TYPE: menu-dirt brown, sky blue, grass-green accent, GUI gray; Pixelify Sans + Rubik
+   LAYOUT: scene + actions left, filter window right, recent rolls below; stacks under 900px */
+:root{color-scheme:light dark;
+--dirt:light-dark(#5e412c,#1f160f);--ink:#f6f0e6;--mut:light-dark(#efe3d2,#c2b29c);
+--gui:light-dark(#c6c6c6,#2e2e33);--gink:light-dark(#232323,#ededf0);--gmut:light-dark(#474747,#a9a9b3);
+--ghi:light-dark(#fff,#4b4b54);--glo:light-dark(#555,#131316);
+--sky1:light-dark(#5ea6ff,#070f2a);--sky2:light-dark(#c4e3ff,#26386e);
+--cloud:light-dark(rgba(255,255,255,.93),rgba(150,165,215,.2));
+--orb:light-dark(#fff3a1,#e9ecf5);--glow:light-dark(rgba(255,238,140,.5),rgba(220,230,255,.2));
+--stars:light-dark(transparent,rgba(255,255,255,.85));
+--slot:light-dark(#787878,#1b1b1f);--warn:light-dark(#8f1d00,#ffb39c);
+--gh:64px;
+--pat:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cg fill='black' fill-opacity='.22'%3E%3Crect x='1' y='1' width='2' height='1'/%3E%3Crect x='6' y='2' width='1' height='2'/%3E%3Crect x='11' y='1' width='2' height='1'/%3E%3Crect x='14' y='4' width='1' height='1'/%3E%3Crect x='3' y='5' width='2' height='1'/%3E%3Crect x='9' y='6' width='2' height='1'/%3E%3Crect x='0' y='9' width='1' height='2'/%3E%3Crect x='5' y='10' width='2' height='1'/%3E%3Crect x='12' y='9' width='1' height='1'/%3E%3Crect x='2' y='13' width='2' height='1'/%3E%3Crect x='8' y='13' width='1' height='2'/%3E%3Crect x='13' y='12' width='2' height='1'/%3E%3C/g%3E%3Cg fill='white' fill-opacity='.08'%3E%3Crect x='4' y='0' width='1' height='1'/%3E%3Crect x='8' y='3' width='2' height='1'/%3E%3Crect x='0' y='4' width='1' height='1'/%3E%3Crect x='13' y='7' width='2' height='1'/%3E%3Crect x='6' y='8' width='1' height='1'/%3E%3Crect x='10' y='11' width='1' height='1'/%3E%3Crect x='3' y='15' width='1' height='1'/%3E%3Crect x='15' y='14' width='1' height='1'/%3E%3C/g%3E%3C/svg%3E")}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--dirt) var(--pat) 0 0/64px;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+.px{font-family:'Pixelify Sans',ui-monospace,monospace}
+header{padding:clamp(24px,4vw,44px) 0 20px}
+h1{font:600 clamp(32px,5vw,50px)/1.05 'Pixelify Sans',ui-monospace,monospace;margin:0;color:#fff;text-shadow:3px 3px 0 #2c1c11;text-wrap:balance}
+.lede{margin:10px 0 0;color:var(--mut);max-width:62ch;font-size:17px}
+.main{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(16px,2.5vw,28px);align-items:start}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.scene{position:relative;overflow:hidden;min-height:clamp(330px,40vw,430px);border:4px solid #000;background:linear-gradient(var(--sky1),var(--sky2));display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:24px 16px calc(var(--gh) - 2px)}
+.scene::before{content:'';position:absolute;inset:0;background:radial-gradient(var(--stars) 1px,transparent 1.6px) 0 0/46px 46px,radial-gradient(var(--stars) 1px,transparent 1.6px) 23px 17px/71px 71px;pointer-events:none}
+.orb{position:absolute;top:26px;right:9%;width:44px;height:44px;background:var(--orb);box-shadow:0 0 0 10px var(--glow),0 0 40px 18px var(--glow)}
+.cloud{position:absolute;height:20px;width:130px;background:var(--cloud);animation:drift 90s linear infinite}
+.cloud::before{content:'';position:absolute;left:26px;top:-14px;width:58px;height:14px;background:inherit}
+.c1{top:44px;left:8%;animation-delay:-20s}.c2{top:96px;left:48%;width:170px;animation-delay:-55s}.c3{top:150px;left:76%;width:100px;animation-delay:-75s}
+@keyframes drift{from{transform:translateX(-900px)}to{transform:translateX(900px)}}
+.ground{position:absolute;left:0;right:0;bottom:0;height:var(--gh);background:linear-gradient(#8bd35a 0 0) top/100% 3px no-repeat,linear-gradient(#64ad3e 0 0) top/100% 13px no-repeat,repeating-linear-gradient(90deg,#64ad3e 0 6px,transparent 6px 10px,#64ad3e 10px 18px,transparent 18px 24px) 0 13px/100% 6px no-repeat,var(--pat) 0 0/48px,#8a6040}
+.tag{position:relative;z-index:2;max-width:100%;margin:0 0 14px;padding:.1em .4em .16em;background:rgba(0,0,0,.55);color:#fff;font:500 clamp(22px,5vw,46px)/1.1 'Pixelify Sans',ui-monospace,monospace;text-align:center;overflow-wrap:anywhere;user-select:all}
+.tag.rolling{color:rgba(255,255,255,.62)}
+.tag.pop{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(.86)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
+.player{position:relative;z-index:1;height:clamp(180px,26vw,240px);aspect-ratio:1/2;image-rendering:pixelated;filter:drop-shadow(0 6px 0 rgba(0,0,0,.28))}
+.mystery{position:relative;z-index:1;width:clamp(96px,13vw,120px);aspect-ratio:1;margin-bottom:2px;display:grid;place-items:center;background:#7d7d7d var(--pat) 0 0/40px;border:3px solid #000;box-shadow:inset 4px 4px 0 #a9a9a9,inset -4px -4px 0 #4f4f4f;color:#fff;font:600 60px/1 'Pixelify Sans',monospace;text-shadow:4px 4px 0 #3a3a3a}
+[hidden]{display:none!important}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btn{appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border:2px solid #000;background:#757575;color:#fff;font:500 18px/1.1 'Pixelify Sans',ui-monospace,monospace;text-shadow:2px 2px 0 #383838;box-shadow:inset 2px 2px 0 #aaa,inset -2px -3px 0 #4a4a4a;cursor:pointer;text-decoration:none;user-select:none;text-align:center}
+.btn:hover{color:#ffffa0;border-color:#fff}
+.btn:focus-visible,.opt input:focus-visible+span,.num:focus-visible{outline:3px solid #ffe14d;outline-offset:2px}
+.btn:active{box-shadow:inset 2px 2px 0 #4a4a4a,inset -2px -2px 0 #aaa}
+.btn.go{background:#3f8424;box-shadow:inset 2px 2px 0 #6fb44a,inset -2px -3px 0 #234d12;font-size:23px;min-height:58px;padding:0 32px;flex:1 1 200px}
+.btn[disabled],.btn[aria-disabled=true]{background:#4a4a4a;color:#9a9a9a;box-shadow:none;cursor:default;pointer-events:none}
+.status{margin:12px 2px 0;color:var(--mut);font-size:15px;min-height:1.55em}
+.status.err{color:#ffc0aa;font-weight:500}
+.hint{margin:4px 2px 0;color:var(--mut);font-size:13px;opacity:.85}
+kbd{font:500 13px 'Pixelify Sans',monospace;padding:0 5px;border:1px solid currentColor;border-bottom-width:2px}
+.gui{background:var(--gui);color:var(--gink);border:3px solid #000;box-shadow:inset 3px 3px 0 var(--ghi),inset -3px -3px 0 var(--glo);padding:20px 20px 22px}
+.gui h2{font:500 26px/1.1 'Pixelify Sans',ui-monospace,monospace;margin:0 0 16px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:600;font-size:15px;margin:0 0 8px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:6px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.opt{display:grid;position:relative}
+.opt input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.opt span{display:grid;place-items:center;min-height:44px;padding:5px 8px;border:2px solid #000;background:#757575;color:#fff;font:500 16px/1.1 'Pixelify Sans',ui-monospace,monospace;text-shadow:2px 2px 0 #383838;box-shadow:inset 2px 2px 0 #aaa,inset -2px -3px 0 #4a4a4a;cursor:pointer;text-align:center}
+.opt:hover span{color:#ffffa0;border-color:#fff}
+.opt input:checked+span{background:#3f8424;color:#fff;box-shadow:inset 2px 2px 0 #6fb44a,inset -2px -3px 0 #234d12}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;font-size:15px}
+.sq{min-height:44px;width:44px;padding:0;font-size:22px}
+.num{width:4.2em;height:44px;font:500 18px 'Pixelify Sans',ui-monospace,monospace;text-align:center;background:#000;color:#fff;border:2px solid #a0a0a0;border-radius:0}
+.num:focus{border-color:#fff}
+.note{font-size:13px;color:var(--gmut);margin:7px 0 0}
+.warn{color:var(--warn);font-size:14px;font-weight:600;margin:0 0 12px}
+.reset{min-height:44px;font-size:16px;padding:0 16px}
+.hist{margin-top:clamp(20px,3vw,32px)}
+.hist-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.hist-head h2{margin:0}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:8px;margin:0;padding:0;list-style:none}
+.slot{display:flex;align-items:center;gap:10px;padding:6px 6px 6px 8px;background:var(--slot);border:2px solid;border-color:#373737 #fff #fff #373737}
+.slot img{width:32px;height:32px;flex:none;image-rendering:pixelated;background:rgba(0,0,0,.2)}
+.slot a{flex:1;color:#fff;font:500 18px/1.2 'Pixelify Sans',ui-monospace,monospace;text-shadow:2px 2px 0 #3f3f3f;text-decoration:none;overflow-wrap:anywhere}
+.slot a:hover{color:#ffffa0;text-decoration:underline}
+.slot .btn{min-height:44px;padding:0 12px;font-size:15px;flex:none}
+.empty{margin:0;color:var(--gmut)}
+footer{padding:28px 0 40px;color:var(--mut);font-size:13px}
+footer a{color:inherit}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:600px){.btn.go{flex-basis:100%}.actions .btn:not(.go){flex:1 1 0}.scene{min-height:310px}}
+@media(prefers-reduced-motion:reduce){.cloud{animation:none}.tag.pop{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Minecraft Username Roller</h1>
+    <p class="lede">Rolls a random Java Edition username that's already taken by a real account, checked live, and matched to your filters.</p>
+  </header>
+
+  <div class="main">
+    <section aria-label="Rolled username">
+      <div class="scene">
+        <div class="orb" aria-hidden="true"></div>
+        <div class="cloud c1" aria-hidden="true"></div><div class="cloud c2" aria-hidden="true"></div><div class="cloud c3" aria-hidden="true"></div>
+        <div class="tag rolling" id="tag">Rolling…</div>
+        <div class="mystery" id="mystery" aria-hidden="true">?</div>
+        <img class="player" id="skin" alt="" hidden>
+        <div class="ground" aria-hidden="true"></div>
+      </div>
+      <div class="actions">
+        <button class="btn go" id="roll" type="button">Roll</button>
+        <button class="btn" id="copy" type="button" disabled>Copy</button>
+        <a class="btn" id="namemc" href="https://namemc.com" target="_blank" rel="noopener" aria-disabled="true">NameMC</a>
+      </div>
+      <p class="status" id="status">Getting a name ready…</p>
+      <p class="hint">Shortcuts: <kbd>R</kbd> roll, <kbd>C</kbd> copy.</p>
+      <p class="sr" id="announce" aria-live="polite"></p>
+    </section>
+
+    <form class="gui" id="filters" aria-label="Filters">
+      <h2>Filters</h2>
+      <p class="warn" id="warn" hidden></p>
+
+      <fieldset>
+        <legend>Character length</legend>
+        <div class="seg">
+          <label class="opt"><input type="radio" name="len" value="any"><span>Any</span></label>
+          <label class="opt"><input type="radio" name="len" value="exact"><span>Exact</span></label>
+          <label class="opt"><input type="radio" name="len" value="range"><span>Range</span></label>
+        </div>
+        <div class="sub" id="lenExact">
+          <button class="btn sq" type="button" data-step="-1" aria-label="One character fewer">−</button>
+          <input class="num" id="exact" type="number" min="3" max="16" inputmode="numeric" aria-label="Exact length">
+          <button class="btn sq" type="button" data-step="1" aria-label="One character more">+</button>
+          <span>characters</span>
+        </div>
+        <div class="sub" id="lenRange">
+          <label for="min">From</label><input class="num" id="min" type="number" min="3" max="16" inputmode="numeric">
+          <label for="max">to</label><input class="num" id="max" type="number" min="3" max="16" inputmode="numeric">
+          <span>characters</span>
+        </div>
+        <p class="note" id="lenNote">Anything from 3 to 16 characters, the full range Minecraft allows.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Letters</legend>
+        <div class="seg two">
+          <label class="opt"><input type="radio" name="case" value="any"><span>Any</span></label>
+          <label class="opt"><input type="radio" name="case" value="lower"><span>lowercase</span></label>
+          <label class="opt"><input type="radio" name="case" value="upper"><span>UPPERCASE</span></label>
+          <label class="opt"><input type="radio" name="case" value="mixed"><span>Mixed</span></label>
+        </div>
+        <p class="note">Checked against each account's real capitalization.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Numbers</legend>
+        <div class="seg">
+          <label class="opt"><input type="radio" name="digits" value="no"><span>Don't contain</span></label>
+          <label class="opt"><input type="radio" name="digits" value="can"><span>Can contain</span></label>
+          <label class="opt"><input type="radio" name="digits" value="must"><span>Must contain</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Underscores</legend>
+        <div class="seg">
+          <label class="opt"><input type="radio" name="under" value="no"><span>Don't contain</span></label>
+          <label class="opt"><input type="radio" name="under" value="can"><span>Can contain</span></label>
+          <label class="opt"><input type="radio" name="under" value="must"><span>Must contain</span></label>
+        </div>
+      </fieldset>
+
+      <button class="btn reset" id="reset" type="button">Reset filters</button>
+    </form>
+  </div>
+
+  <section class="gui hist" aria-label="Recent rolls">
+    <div class="hist-head">
+      <h2>Recent rolls</h2>
+      <button class="btn reset" id="clear" type="button">Clear</button>
+    </div>
+    <ul class="slots" id="slots"></ul>
+    <p class="empty" id="empty">Names you roll stack up here, newest first.</p>
+  </section>
+
+  <footer>
+    Names are checked live with <a href="https://playerdb.co" target="_blank" rel="noopener">PlayerDB</a>, with Crafthead and mc-api.io as backups. Skins by <a href="https://crafthead.net" target="_blank" rel="noopener">Crafthead</a>. Not affiliated with Mojang or Microsoft.
+  </footer>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rand = n => Math.floor(Math.random() * n);
+const pick = a => a[rand(a.length)];
+const ri = (a, b) => a + rand(b - a + 1);
+const cap = w => w ? w[0].toUpperCase() + w.slice(1) : w;
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- Candidate generator ---------- */
+const WORDS = `dark shadow wolf fire ice frost storm thunder night blade ghost toast pizza cookie potato banana apple mango melon cherry
+cat dog fox bear panda tiger lion frog duck bunny owl hawk eagle raven crow shark whale snake dragon phoenix ninja knight wizard pirate
+viking samurai hunter archer ranger rogue miner crafter builder block pixel cube creeper zombie skeleton slime ender nether diamond
+emerald gold iron redstone obsidian lava water stone cobble dirt grass sky star moon sun cloud rain snow wind ocean river forest
+mountain red blue green purple black white silver crimson golden epic super mega ultra hyper turbo cool crazy silent swift lucky happy
+sleepy salty spicy fluffy tiny big little mighty royal wild lazy chill cosmic neon toxic frozen rusty sneaky angry captain king queen
+prince lord boss chief legend hero master noob pro gamer player sniper rider runner jumper flyer dino rex ace jet zap bolt nova echo
+flux volt byte code glitch techno cyber robo mech alpha beta omega delta sigma zero void chaos venom fang claw bone skull soul spirit
+magic mystic rune spell potion sword axe bow arrow shield helmet crown gem coin chest loot quest realm world land craft mine cave peak
+bean taco waffle pancake noodle ramen sushi donut muffin bacon cheese pickle nugget tofu honey sugar candy berry peach lemon kiwi coconut
+cactus tree leaf maple oak birch pine rose lily tulip daisy moss mushroom bee ant spider bat mouse goat sheep cow pig chicken horse llama
+turtle penguin koala otter sloth lemur yeti golem goblin troll elf dwarf giant titan viper cobra python rocket comet galaxy planet orbit
+astro laser blaze flame ember spark ash smoke mist fog dusk dawn warrior guardian villager wither axolotl sorcerer jungle desert tundra
+canyon island volcano frosty stormy shadowy mint cocoa jelly sprout pebble boulder copper amber jade onyx ruby sapphire cobalt`.trim().split(/\s+/);
+const NAMES = `alex steve sam max jack leo finn noah liam ethan lucas mason logan owen ryan tyler jake josh nick matt ben tom dan joe luke
+adam kai eli oscar felix hugo theo jonas emma lily mia ava zoe ella ruby chloe grace lucy anna sara nora ivy maya luna bella emily
+olivia sophie jade amy kate milo jasper oliver henry leah nina tess`.trim().split(/\s+/);
+const PRE = ['mr','the','its','im','sir','lord','king','not','just','real','big','lil','ur','my','iam','mc'];
+const SUF = ['yt','mc','pvp','hd','tv','gamer','craft','xd','lp','plays','pro','god','man','boy','girl','guy','kid','ttv','x','z','games','live','irl','dev'];
+const index = list => list.reduce((m, w) => ((m[w.length] ||= []).push(w), m), {});
+const WBY = index(WORDS), NBY = index(NAMES);
+const TPL = [['w'],['w','w'],['n'],['w','d'],['n','d'],['w','u','w'],['w','w','d'],['p','w'],['w','s'],['n','w'],['w','u'],['u','w'],
+  ['w','u','d'],['p','n'],['w','n'],['n','u','w'],['p','w','w'],['w','w','s'],['n','s'],['w','w','w'],['n','u','d']];
+const LEN_W = {3:3,4:7,5:9,6:11,7:12,8:12,9:11,10:10,11:8,12:7,13:5,14:4,15:3,16:2};
+
+function digitsOf(n) {
+  if (n === 4 && Math.random() < .6) return String(ri(1990, 2014));
+  if (n === 3 && Math.random() < .4) return pick(['123','321','777','999','101','111','007','360','247']);
+  let s = ''; for (let i = 0; i < n; i++) s += rand(10); return s;
+}
+function split(R, k) {
+  const out = [];
+  for (let j = k; j > 1; j--) {
+    const lo = Math.max(3, R - 10 * (j - 1)), hi = Math.min(10, R - 3 * (j - 1));
+    if (lo > hi) return null;
+    const a = ri(lo, hi); out.push(a); R -= a;
+  }
+  if (R < 3 || R > 10) return null;
+  out.push(R); return out;
+}
+function fill(t, L) {
+  const parts = t.map(k => k === 'u' ? '_' : k === 'p' ? pick(PRE) : k === 's' ? pick(SUF) : k);
+  const ws = [], ds = [];
+  let fixed = 0;
+  parts.forEach((p, i) => { if (p === 'w' || p === 'n') ws.push(i); else if (p === 'd') ds.push(i); else fixed += p.length; });
+  let R = L - fixed;
+  if (ds.length) {
+    const room = R - ws.length * 3;
+    if (room < 1) return null;
+    const n = Math.min(room, pick([1,1,2,2,2,3,4]));
+    parts[ds[0]] = digitsOf(n); R -= n;
+  }
+  const lens = ws.length === 1 ? [R] : split(R, ws.length);
+  if (!lens) return null;
+  const got = ws.map((i, j) => { const m = parts[i] === 'n' ? NBY : WBY; return m[lens[j]] ? pick(m[lens[j]]) : null; });
+  if (!got.every(Boolean)) return null;
+  ws.forEach((i, j) => parts[i] = got[j]);
+  const camel = Math.random() < .55;
+  return parts.map(p => camel ? cap(p) : p).join('');
+}
+function randomChars(L, f) {
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const pool = letters.repeat(3) + (f.digits !== 'no' ? '0123456789' : '') + (f.under !== 'no' ? '_' : '');
+  const a = Array.from({length: L}, () => pool[rand(pool.length)]);
+  const spots = [...a.keys()].sort(() => Math.random() - .5);
+  if (f.digits === 'must' && !a.some(c => /\d/.test(c))) a[spots.pop()] = String(rand(10));
+  if (f.under === 'must' && !a.includes('_')) a[spots.pop()] = '_';
+  return a.map(c => f.case === 'upper' || (f.case === 'mixed' && Math.random() < .5) ? c.toUpperCase() : c).join('');
+}
+const bounds = f => f.len === 'exact' ? [f.exact, f.exact] : f.len === 'range' ? [f.min, f.max] : [3, 16];
+function chooseLen(f) {
+  const [lo, hi] = bounds(f);
+  if (lo === hi) return lo;
+  const opts = [];
+  for (let l = lo; l <= hi; l++) opts.push([l, LEN_W[l] * (f.case === 'upper' ? (l <= 5 ? 3 : l <= 7 ? 1 : .25) : 1)]);
+  let r = Math.random() * opts.reduce((s, o) => s + o[1], 0);
+  for (const [l, w] of opts) if ((r -= w) <= 0) return l;
+  return hi;
+}
+function shapeOK(s, f) {
+  const [lo, hi] = bounds(f);
+  if (s.length < lo || s.length > hi || !/^[A-Za-z0-9_]+$/.test(s)) return false;
+  const d = /\d/.test(s), u = s.includes('_'), letters = (s.match(/[a-z]/gi) || []).length;
+  if ((f.digits === 'no' && d) || (f.digits === 'must' && !d)) return false;
+  if ((f.under === 'no' && u) || (f.under === 'must' && !u)) return false;
+  if ((f.case === 'lower' || f.case === 'upper') && letters < 1) return false;
+  if (f.case === 'mixed' && letters < 2) return false;
+  return true;
+}
+function caseOK(s, f) {
+  const lo = /[a-z]/.test(s), up = /[A-Z]/.test(s);
+  return f.case === 'lower' ? lo && !up : f.case === 'upper' ? up && !lo : f.case === 'mixed' ? lo && up : true;
+}
+const matches = (s, f) => shapeOK(s, f) && caseOK(s, f);
+function gen(f) {
+  const tpls = TPL.filter(t =>
+    (f.digits === 'no' ? !t.includes('d') : f.digits === 'must' ? t.includes('d') : true) &&
+    (f.under === 'no' ? !t.includes('u') : f.under === 'must' ? t.includes('u') : true));
+  for (let i = 0; i < 60; i++) {
+    const L = chooseLen(f);
+    let s = null;
+    const useRandom = L === 3 || (L === 4 && Math.random() < .6) || (f.case === 'upper' && L <= 5 && Math.random() < .7);
+    if (!useRandom && tpls.length) for (let k = 0; k < 30 && !s; k++) s = fill(pick(tpls), L);
+    if (!s && L > 5) continue;
+    if (!s) s = randomChars(L, f);
+    if (shapeOK(s, f)) return s;
+  }
+  return null;
+}
+function problem(f) {
+  const [, hi] = bounds(f);
+  const need = (f.digits === 'must') + (f.under === 'must') + (f.case === 'mixed' ? 2 : f.case === 'any' ? 0 : 1);
+  return need > hi ? `These filters need at least ${need} characters. Allow longer names or loosen a filter.` : '';
+}
+
+/* ---------- Live lookups ---------- */
+const SOURCES = [
+  {id: 'PlayerDB', url: n => `https://playerdb.co/api/player/minecraft/${n}`,
+   parse: (s, b) => s === 200 && b && b.success && b.data && b.data.player ? {name: b.data.player.username, uuid: b.data.player.raw_id || b.data.player.id}
+     : b && b.code === 'minecraft.invalid_username' ? null : undefined},
+  {id: 'Crafthead', url: n => `https://crafthead.net/profile/${n}`,
+   parse: (s, b) => s === 200 && b && b.name ? {name: b.name, uuid: b.id} : s === 404 ? null : undefined},
+  {id: 'mc-api.io', url: n => `https://mc-api.io/profile/${n}/java`,
+   parse: (s, b) => s === 200 && b && (b.name || (b.decodedTexture && b.decodedTexture.profileName))
+     ? {name: b.name || b.decodedTexture.profileName, uuid: (b.decodedTexture && b.decodedTexture.profileId) || b.uuid || b.id || ''}
+     : s === 404 ? null : undefined}
+];
+let srcIdx = 0;
+async function getJSON(url) {
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 7000);
+  try {
+    const r = await fetch(url, {signal: c.signal});
+    let body = null; try { body = await r.json(); } catch (e) {}
+    return {status: r.status, body};
+  } finally { clearTimeout(t); }
+}
+async function lookup(name) {
+  for (let k = 0; k < SOURCES.length; k++) {
+    const i = (srcIdx + k) % SOURCES.length, S = SOURCES[i];
+    try {
+      const {status, body} = await getJSON(S.url(encodeURIComponent(name)));
+      const r = S.parse(status, body);
+      if (r !== undefined) {
+        srcIdx = i;
+        if (r && !/^[A-Za-z0-9_]{1,16}$/.test(r.name)) return {ok: true, p: null};
+        return {ok: true, p: r && {name: r.name, uuid: String(r.uuid).replace(/[^0-9a-f]/gi, ''), via: S.id}};
+      }
+    } catch (e) {}
+  }
+  return {ok: false};
+}
+
+/* ---------- UI state ---------- */
+const DEF = {len: 'any', exact: 6, min: 4, max: 10, case: 'any', digits: 'can', under: 'can'};
+const form = $('#filters'), tag = $('#tag'), skin = $('#skin'), mystery = $('#mystery');
+const statusEl = $('#status'), copyBtn = $('#copy'), nameLink = $('#namemc'), rollBtn = $('#roll');
+const tried = new Map(), pool = new Map(), shown = new Set();
+let hist = store.get('mcroll.history', []).filter(h => h && /^[A-Za-z0-9_]{1,16}$/.test(h.name));
+let current = null, rollId = 0, ticker = null;
+hist.forEach(h => shown.add(h.name.toLowerCase()));
+
+const clampLen = v => Math.min(16, Math.max(3, parseInt(v, 10) || 3));
+function readFilters() {
+  const r = n => (form.querySelector(`input[name=${n}]:checked`) || {}).value || DEF[n];
+  let min = clampLen($('#min').value), max = clampLen($('#max').value);
+  if (min > max) [min, max] = [max, min];
+  return {len: r('len'), exact: clampLen($('#exact').value), min, max, case: r('case'), digits: r('digits'), under: r('under')};
+}
+function writeFilters(f) {
+  for (const n of ['len', 'case', 'digits', 'under']) {
+    const el = form.querySelector(`input[name=${n}][value="${f[n]}"]`) || form.querySelector(`input[name=${n}][value="${DEF[n]}"]`);
+    el.checked = true;
+  }
+  $('#exact').value = clampLen(f.exact); $('#min').value = clampLen(f.min); $('#max').value = clampLen(f.max);
+  syncFilters(false);
+}
+function syncFilters(save = true) {
+  const f = readFilters();
+  $('#lenExact').hidden = f.len !== 'exact';
+  $('#lenRange').hidden = f.len !== 'range';
+  $('#lenNote').hidden = f.len !== 'any';
+  const p = problem(f), w = $('#warn');
+  w.textContent = p; w.hidden = !p; rollBtn.disabled = !!p;
+  if (save) store.set('mcroll.filters', f);
+  return f;
+}
+function setStatus(msg, err) { statusEl.textContent = msg; statusEl.classList.toggle('err', !!err); }
+function startTicker(names) {
+  clearInterval(ticker);
+  tag.classList.add('rolling'); tag.classList.remove('pop');
+  let i = 0; ticker = setInterval(() => { tag.textContent = names[i++ % names.length]; }, 65);
+}
+function stopTicker() { clearInterval(ticker); ticker = null; tag.classList.remove('rolling'); }
+function idle(text) { stopTicker(); tag.textContent = text; rollBtn.textContent = 'Roll'; }
+
+function show(p, note) {
+  stopTicker();
+  current = p; shown.add(p.name.toLowerCase()); pool.delete(p.name.toLowerCase());
+  tag.textContent = p.name;
+  void tag.offsetWidth; tag.classList.add('pop');
+  if (p.uuid) { skin.alt = `${p.name}'s skin`; skin.src = `https://crafthead.net/body/${p.uuid}`; }
+  else { skin.hidden = true; mystery.hidden = false; }
+  copyBtn.disabled = false;
+  nameLink.href = `https://namemc.com/profile/${encodeURIComponent(p.name)}`;
+  nameLink.removeAttribute('aria-disabled');
+  rollBtn.textContent = 'Roll again';
+  setStatus(note);
+  $('#announce').textContent = `Rolled ${p.name}`;
+  hist = [p, ...hist.filter(h => h.name.toLowerCase() !== p.name.toLowerCase())].slice(0, 12).map(({name, uuid}) => ({name, uuid}));
+  store.set('mcroll.history', hist);
+  renderHist();
+}
+skin.addEventListener('load', () => { skin.hidden = false; mystery.hidden = true; });
+skin.addEventListener('error', () => { skin.hidden = true; mystery.hidden = false; });
+
+async function roll() {
+  const f = syncFilters(), id = ++rollId;
+  const p = problem(f);
+  if (p) { setStatus(p, true); return; }
+  rollBtn.textContent = 'Rolling…';
+  setStatus('Rolling…');
+  const t0 = performance.now();
+  const cached = [...pool.values()].filter(q => matches(q.name, f) && !shown.has(q.name.toLowerCase()));
+  if (cached.length) {
+    const q = pick(cached);
+    startTicker(Array.from({length: 8}, () => gen(f) || q.name));
+    await new Promise(r => setTimeout(r, 380));
+    if (id !== rollId) return;
+    return show(q, `Picked from names already verified this session (via ${q.via}).`);
+  }
+  let checked = 0, failed = 0;
+  for (let round = 0; round < 16; round++) {
+    const batch = new Set();
+    for (let g = 0; batch.size < 8 && g < 200; g++) {
+      const c = gen(f); if (!c) break;
+      const k = c.toLowerCase();
+      if (!tried.has(k) && !shown.has(k) && ![...batch].some(b => b.toLowerCase() === k)) batch.add(c);
+    }
+    const list = [...batch];
+    if (!list.length) break;
+    startTicker(list);
+    const res = await Promise.all(list.map(lookup));
+    if (id !== rollId) return;
+    checked += list.length;
+    const hits = [];
+    res.forEach((r, i) => {
+      if (!r.ok) { failed++; return; }
+      tried.set(list[i].toLowerCase(), r.p);
+      if (!r.p) return;
+      const k = r.p.name.toLowerCase();
+      if (shown.has(k)) return;
+      if (matches(r.p.name, f)) hits.push(r.p); else pool.set(k, r.p);
+    });
+    if (hits.length) {
+      const q = pick(hits);
+      hits.forEach(h => h !== q && pool.set(h.name.toLowerCase(), h));
+      const secs = ((performance.now() - t0) / 1000).toFixed(1);
+      return show(q, `Real account, found after checking ${checked} name${checked === 1 ? '' : 's'} in ${secs} s (via ${q.via}).`);
+    }
+    if (failed === checked) {
+      idle(current ? current.name : 'Offline');
+      return setStatus("Couldn't reach the Minecraft lookup services. Check your connection. If this page is open inside a preview that blocks outside requests, open the file directly in your browser.", true);
+    }
+    setStatus(`Checked ${checked} names so far…`);
+  }
+  idle(current ? current.name : 'No match');
+  setStatus(`No real account matched after checking ${checked} names. Try a shorter length or loosen a filter.`, true);
+}
+
+function renderHist() {
+  $('#slots').innerHTML = hist.map((h, i) => `<li class="slot">
+    <img src="https://crafthead.net/avatar/${esc(h.uuid || h.name)}/32" alt="" loading="lazy">
+    <a href="https://namemc.com/profile/${encodeURIComponent(h.name)}" target="_blank" rel="noopener" title="Open on NameMC">${esc(h.name)}</a>
+    <button class="btn" type="button" data-copy="${i}">Copy</button></li>`).join('');
+  $('#empty').hidden = hist.length > 0;
+  $('#clear').hidden = !hist.length;
+}
+async function copyText(text, btn) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+      document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove();
+    } catch (e2) {}
+  }
+  if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+  btn.textContent = ok ? 'Copied!' : 'Press Ctrl+C';
+  if (!ok && btn === copyBtn) { const r = document.createRange(); r.selectNodeContents(tag); const s = getSelection(); s.removeAllRanges(); s.addRange(r); }
+  clearTimeout(btn._t); btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; }, 1400);
+}
+
+/* ---------- Events ---------- */
+form.addEventListener('submit', e => e.preventDefault());
+form.addEventListener('change', () => syncFilters());
+form.addEventListener('input', e => { if (e.target.classList.contains('num')) syncFilters(); });
+form.addEventListener('focusout', e => {
+  if (!e.target.classList.contains('num')) return;
+  const f = readFilters();
+  $('#exact').value = f.exact; $('#min').value = f.min; $('#max').value = f.max;
+  syncFilters();
+});
+form.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => {
+  $('#exact').value = clampLen(clampLen($('#exact').value) + Number(b.dataset.step));
+  syncFilters();
+}));
+$('#reset').addEventListener('click', () => { writeFilters(DEF); store.set('mcroll.filters', DEF); });
+rollBtn.addEventListener('click', roll);
+copyBtn.addEventListener('click', () => current && copyText(current.name, copyBtn));
+nameLink.addEventListener('click', e => { if (!current) e.preventDefault(); });
+$('#slots').addEventListener('click', e => {
+  const b = e.target.closest('[data-copy]');
+  if (b && hist[b.dataset.copy]) copyText(hist[b.dataset.copy].name, b);
+});
+$('#clear').addEventListener('click', () => { hist = []; store.set('mcroll.history', hist); renderHist(); });
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea,select')) return;
+  const k = e.key.toLowerCase();
+  if (k === 'r') { e.preventDefault(); if (!rollBtn.disabled) roll(); }
+  else if (k === 'c' && current) { e.preventDefault(); copyText(current.name, copyBtn); }
+});
+
+writeFilters({...DEF, ...store.get('mcroll.filters', {})});
+renderHist();
+roll();
+}
+</script>
+</body>
+</html>
